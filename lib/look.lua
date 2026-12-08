@@ -19,6 +19,9 @@ look.colours = {
   tp = { 233, 184, 96 },
   -- A row under the cursor or the pointer in the hairline rows.
   row_hover = { 255, 255, 255, 18 },
+  -- The hairline border's second, inner line: none, so a window's and an edge panel's outline is one thin line,
+  -- the weight of the HUD plates'.
+  frame_inner = { 0, 0, 0, 0 },
 }
 
 -- A plate's fill: the surface colour at `opacity` percent.

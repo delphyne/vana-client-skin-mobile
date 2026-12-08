@@ -1,0 +1,29 @@
+name = "Mobile Skin"
+version = "0.1.0"
+description = "A flat look for the modern interface on a small screen: navy plates with a thin bronze line, pill bars, and text sized for a phone held in the hand."
+authors = ["delphyne"]
+# ui.native: the look is set through ui.skin, and your own row in the party list is hidden through ui.native.hide.
+#   Nothing is read from the game and nothing is sent.
+permissions = ["ui.native"]
+
+[settings.own_row]
+type = "bool"
+default = false
+label = "Your Row in the Party List"
+help = "Show your own character as the party list's first row. Off, the list is the other members only, and your HP, MP and TP are the strip over the chat window (with Compact Party on) or your own bars."
+
+[settings.text_size]
+type = "enum"
+options = ["Small", "Standard", "Large"]
+default = "Standard"
+label = "Text Size"
+help = "The size of the interface's text: 14, 15 or 17 points for body text, with small print and titles to match."
+
+[settings.opacity]
+type = "int"
+default = 88
+min = 40
+max = 100
+step = 4
+label = "Plate Opacity"
+help = "How solid the panels' plates are, in percent. The client's own Panel Opacity setting still applies over it."

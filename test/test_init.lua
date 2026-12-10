@@ -3,30 +3,55 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { own_row = false, text_size = "Standard", opacity = 88 }
+local DEFAULTS = { own_row = false, text_size = "Standard" }
 
+-- opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
   opts = opts or {}
-  local c = { settings = {}, colours = {}, frames = {}, metrics = {}, sprites = {}, styles = {}, hidden = {},
-    warnings = {}, resets = 0 }
+  local lacks = {}
+  for _, n in ipairs(opts.lacks or {}) do lacks[n] = true end
+  local c = { settings = {}, colours = {}, frames = {}, metrics = {}, sprites = {}, styles = {}, places = {},
+    panels = {}, warnings = {}, resets = 0 }
   for k, v in pairs(DEFAULTS) do c.settings[k] = v end
   for k, v in pairs(opts.settings or {}) do c.settings[k] = v end
   local handlers = {}
+  local known = { metrics = {}, styles = {}, panels = {} }
+  for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar" }) do
+    if not lacks[n] then known.panels[n] = {} end
+  end
+  for _, n in ipairs({ "text", "title", "small", "pad", "radius", "line", "rows", "target" }) do
+    if not lacks[n] then known.metrics[n] = {} end
+  end
+  for _, n in ipairs({ "borders", "rows", "tabs", "corners" }) do
+    if not lacks[n] then known.styles[n] = {} end
+  end
   local skin = {
     reset = function()
       c.resets = c.resets + 1
-      c.colours, c.frames, c.metrics, c.sprites, c.styles = {}, {}, {}, {}, {}
+      c.colours, c.frames, c.metrics, c.sprites, c.styles, c.places, c.panels = {}, {}, {}, {}, {}, {}, {}
     end,
     colour = function(name, v) c.colours[name] = v end,
     frame = function(name, v) c.frames[name] = v end,
     sprite = function(name, v) c.sprites[name] = v end,
+    list = function() return known end,
+    style = function(what, v)
+      assert(known.styles[what], "no style " .. what)
+      c.styles[what] = v
+    end,
+    metric = function(name, v)
+      assert(known.metrics[name], "no metric " .. name)
+      c.metrics[name] = v
+    end,
   }
+  skin.place = function(panel, v) c.places[panel] = v end
   if not opts.old then
-    skin.style = function(what, v) c.styles[what] = v end
-    skin.metric = function(name, v) c.metrics[name] = v end
+    skin.panel = function(panel, v)
+      assert(known.panels[panel], "no panel " .. panel)
+      c.panels[panel] = v
+    end
   end
   local env = setmetatable({
-    ui = { skin = skin, native = { hide = function(piece, hidden) c.hidden[piece] = hidden end } },
+    ui = { skin = skin },
     settings = { get = function(key)
       assert(DEFAULTS[key] ~= nil, "no setting " .. key)
       return c.settings[key]
@@ -41,37 +66,47 @@ local function client(opts)
 end
 
 return {
-  ["at load the whole look is set"] = function()
+  ["at load the sizes, the layout and the places are set, and no look"] = function()
     local c = client()
-    T.equal(c.styles, { borders = "hairline", rows = "hairline", tabs = "underline" })
-    T.equal(c.colours.text, { 236, 231, 218 })
-    T.equal(c.frames.window_normal, { top = { 20, 33, 44, 224 }, bottom = { 20, 33, 44, 224 } })
-    T.equal(c.frames.window_tooltip.top, look.tooltip)
     T.equal(c.metrics, look.metrics("Standard"))
-    T.equal(c.sprites["gauges/hp_full"], { path = "art/gauges/hp_full.png", slice = { 12, 8, 12, 8 } })
+    T.equal(c.styles, { corners = "avoid" })
+    T.equal(c.places, look.places)
+    T.equal(c.panels, look.panels(false))
+    T.equal(next(c.colours), nil)
+    T.equal(next(c.frames), nil)
+    T.equal(next(c.sprites), nil)
     T.equal(#c.warnings, 0)
   end,
 
-  ["your own row is hidden unless the setting shows it"] = function()
-    T.equal(client().hidden.party_self, true)
-    T.equal(client({ settings = { own_row = true } }).hidden.party_self, false)
+  ["your own row is out of the party list unless the setting shows it"] = function()
+    T.equal(client().panels.party.own, false)
+    T.equal(client({ settings = { own_row = true } }).panels.party.own, true)
   end,
 
-  ["a changed setting sets the look again"] = function()
+  ["a changed setting sets everything again"] = function()
     local c = client()
-    c.settings.text_size, c.settings.opacity, c.settings.own_row = "Large", 60, true
+    c.settings.text_size, c.settings.own_row = "Large", true
     c.fire("settings_changed", "text_size", "Large")
     T.equal(c.metrics.text, 17)
-    T.equal(c.frames.window_normal.top[4], 153)
-    T.equal(c.hidden.party_self, false)
+    T.equal(c.panels.party.own, true)
     T.equal(c.resets, 2)
   end,
 
-  ["a client without ui.skin.style changes nothing and says so"] = function()
+  ["a metric, a style or a panel the client does not know is left out"] = function()
+    local c = client({ lacks = { "target", "corners", "macro bar" } })
+    T.equal(c.metrics.target, nil)
+    T.equal(c.metrics.rows, 1.5)
+    T.equal(next(c.styles), nil)
+    T.equal(c.panels["macro bar"], nil)
+    T.equal(c.panels.vitals, { shown = true })
+    T.equal(#c.warnings, 0)
+  end,
+
+  ["a client without ui.skin.panel changes nothing and says so"] = function()
     local c = client({ old = true })
     T.equal(c.resets, 0)
-    T.equal(next(c.colours), nil)
-    T.equal(next(c.hidden), nil)
+    T.equal(next(c.metrics), nil)
+    T.equal(next(c.panels), nil)
     T.equal(#c.warnings, 1)
     T.equal(c.handlers.settings_changed, nil)
   end,

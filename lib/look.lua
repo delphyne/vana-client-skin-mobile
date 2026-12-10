@@ -1,38 +1,8 @@
--- The skin's look as plain data: no client API here, so the tests read it under plain Lua.
+-- The skin's layout as plain data: no client API here, so the tests read it under plain Lua.
 --
--- The numbers are the design board's ("vana-client phone UI (iPhone Duo)"): flat navy plates with a thin bronze
--- line and corners of 6, parchment text at 15 points, small print at 13 and titles at 17, and pill bars.
+-- This mod is sizes and places for a small touch screen, and no look: borders, fills, colours and art are another
+-- skin's (Flat, Vana'diel) or the client's own.
 local look = {}
-
--- Palette colours by the client's names (ui.skin.list().colours).
-look.colours = {
-  text = { 236, 231, 218 },
-  muted = { 174, 186, 196 },
-  gold = { 228, 192, 119 },
-  bronze = { 184, 139, 73 },
-  focus = { 121, 184, 236 },
-  surface = { 20, 33, 44 },
-  charcoal = { 10, 17, 24 },
-  -- The bars' labels and figures: lighter than the bars themselves (art/gauges), to read over the world.
-  hp = { 255, 141, 152 },
-  mp = { 127, 192, 242 },
-  tp = { 233, 184, 96 },
-  -- A row under the cursor or the pointer in the hairline rows.
-  row_hover = { 255, 255, 255, 18 },
-  -- The hairline border's second, inner line: none, so a window's and an edge panel's outline is one thin line,
-  -- the weight of the HUD plates'.
-  frame_inner = { 0, 0, 0, 0 },
-}
-
--- A plate's fill: the surface colour at `opacity` percent.
-function look.fill(opacity)
-  local a = math.floor(255 * math.max(40, math.min(100, opacity)) / 100 + 0.5)
-  return { 20, 33, 44, a }
-end
-
--- The window frames that take the plate's fill; a tooltip and a drop-down are a shade darker and nearly solid.
-look.frames = { "window_normal", "window_focused", "window_inactive", "window_alert" }
-look.tooltip = { 14, 24, 33, 245 }
 
 -- Text sizes by the Text Size setting: body, small print, titles.
 local SIZES = {
@@ -41,32 +11,44 @@ local SIZES = {
   Large = { text = 17, small = 14.5, title = 19 },
 }
 
--- The metrics for a Text Size (an unknown one is Standard): the text sizes, tighter padding inside the plates, and
--- the lines' corner radius and width.
+-- The sizes for a Text Size (an unknown one is Standard): the text, tighter padding inside the panels, and a
+-- finger's sizes: rows half as tall again, and nothing pressed under 44 points.
 function look.metrics(size)
   local s = SIZES[size] or SIZES.Standard
-  return { text = s.text, small = s.small, title = s.title, pad = 0.6, radius = 6, line = 1 }
+  return { text = s.text, small = s.small, title = s.title, pad = 0.6, rows = 1.5, target = 44 }
 end
 
--- The sprites the skin replaces (art/, drawn by tools/make_art.py) and each one's nine-slice insets in the
--- sprite's logical pixels: {left, top, right, bottom}.
-local function each(prefix, names, slice, into)
-  for _, n in ipairs(names) do into[prefix .. n] = { path = "art/" .. prefix .. n .. ".png", slice = slice } end
+-- The panels kept out of the screen's rounded corners (ui.skin.style).
+look.styles = { corners = "avoid" }
+
+-- How each HUD panel is drawn (ui.skin.panel), for a narrow screen: the party list as narrow plates with no
+-- window round them, a member's name over thin bars; the target a plate of one line; the location one line on the
+-- top row beside the network box's meter, the status icons along the same row; your HP, MP and TP as a strip over
+-- the chat window; a held macro palette as the macro bar's one row. `own_row` is the Your Row setting.
+function look.panels(own_row)
+  return {
+    party = { width = 144, row = 40, title = false, rest = false, experience = false, frame = false,
+      numbers = false, own = own_row and true or false },
+    target = { form = "plate", width = 330 },
+    where = { form = "line" },
+    network = { form = "meter" },
+    status = { form = "icons" },
+    vitals = { shown = true },
+    ["macro bar"] = { held = true },
+  }
 end
 
-look.sprites = {}
-do
-  local bars = {}
-  for _, kind in ipairs({ "hp", "mp", "tp", "cast", "experience", "recast" }) do
-    bars[#bars + 1] = kind .. "_empty"
-    bars[#bars + 1] = kind .. "_full"
-  end
-  each("gauges/", bars, { 12, 8, 12, 8 }, look.sprites)
-  each("controls/button_", { "normal", "hover", "pressed", "selected", "disabled", "danger", "confirm" },
-    { 6, 6, 6, 6 }, look.sprites)
-  each("controls/input_", { "normal", "focused", "invalid" }, { 6, 6, 6, 6 }, look.sprites)
-  look.sprites["controls/checkbox_off"] = { path = "art/controls/checkbox_off.png" }
-  look.sprites["controls/checkbox_on"] = { path = "art/controls/checkbox_on.png" }
-end
+-- Where the panels stand until the player moves them (ui.skin.place): shares of the screen, `bottom` for the
+-- panels that grow upward. The chat window on the left edge (it takes a narrow screen's width), the party list on
+-- the left edge over the chat window's stack, the target near the top's middle, the cast bar and the pending
+-- action under it. The location line, the status icons and the action menu follow the network box and are placed
+-- by the client.
+look.places = {
+  chat = { x = 0, bottom = 0.9998 },
+  party = { x = 0.004, bottom = 0.6 },
+  target = { x = 0.28, y = 0.2 },
+  pending = { x = 0.3, y = 0.29 },
+  cast = { x = 0.3, y = 0.34 },
+}
 
 return look

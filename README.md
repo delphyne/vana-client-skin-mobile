@@ -1,27 +1,32 @@
 # Mobile Skin for vana-client
 
-A look for [vana-client](https://github.com/lenonk/vana-client)'s modern interface on a small screen. The windows
-and HUD panels become flat navy plates with a thin bronze line and gently rounded corners, the bars become pills,
-buttons and text fields lose their ornament, the chat window's tabs become labels with a rule under the open one,
-and the text is sized for a phone held in the hand (15 points for body text).
+Sizes and layout for [vana-client](https://github.com/lenonk/vana-client)'s modern interface on a small touch
+screen. It sets:
 
-It is a skin and nothing else: it changes how the interface is drawn while the mod is loaded, and unloading it
-gives the client's own look back. It reads nothing from the game and sends nothing.
+- **Text sizes**: 15 points for body text (14 or 17 by a setting), with small print and titles to match, and
+  tighter padding inside the panels.
+- **Touch spacing**: rows, buttons and tabs half as tall again, and nothing pressed under 44 points.
+- **Where the panels stand**: the chat window along the bottom, a narrow party list on the left edge above it, the
+  target near the top's middle with the cast bar under it, the location one line at the top beside a short network
+  box with the status icons along the same row, and your HP, MP and TP as a strip over the chat window. You can
+  still drag any panel; a place you have saved is kept.
+- **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 
-The look is the one drawn on the design board "vana-client phone UI (iPhone Duo)". It was made for the iOS build of
-the client on an upright phone screen, but nothing in it is tied to a phone: it works on any screen.
+It sets **no look**: no borders, fills, colours, fonts or art. Use it with a look skin (Flat Skin, Vana'diel Skin)
+or with the client's own look. Unloading it gives the client's sizes and layout back. It reads nothing from the
+game and sends nothing.
+
+It was made for the iOS build of the client on an upright phone screen, but nothing in it is tied to a phone.
 
 ## What it needs
 
-The mod uses skin calls that upstream vana-client does not have yet: `ui.skin.style`, `ui.skin.metric`, the
-`slice` field of `ui.skin.sprite`, and the `party_self` piece of `ui.native.hide`. They are on branches of the
-fork `delphyne/vana-client` (`modern-skin-colours`, `modern-skin-metrics`, `modern-skin-styles`, `modern-skin-tabs`
-and `modern-party-self`) and in its `ios` branch. On a client without them the mod changes nothing and writes one
-warning to the client's log.
+Skin calls that upstream vana-client does not have yet: `ui.skin.metric` (with `rows` and `target`),
+`ui.skin.panel` (each HUD panel's width, rows, parts and form), `ui.skin.place` and `ui.skin.style("corners")`.
+They are in the fork `delphyne/vana-client`. On a client without `ui.skin.panel` the mod changes nothing and
+writes one warning to the client's log; a metric, style or panel a client does not know is left out.
 
-The phone's layout (the compact party list, the vitals strip, the larger touch targets) is the client's, switched
-on in Settings > Interface (Touch Targets, Compact Party, Macro Bar) or always on in the iOS build. This mod is only
-the look that goes with it.
+The client itself never takes any of this: with the mod off, the interface is the standard one on every screen,
+a phone included.
 
 ## Installing
 
@@ -30,38 +35,32 @@ make install
 ```
 
 links this folder into the client's mods folder as `skin-mobile`. Then, in the client: Config > Settings > Mods,
-switch on Mobile Skin and allow its one permission (`ui.native`, which is what lets a mod change the interface's
-look). `make uninstall` removes the link.
+switch on Mobile Skin and allow its one permission (`ui.native`). `make uninstall` removes the link.
 
-For the iOS build, the workspace's `make ios-sync` (or `make ios-sim-sync`) copies this Mac's mods to the phone.
+For the iOS build, the workspace's `make ios-mods` (or `make ios-sync`) copies this Mac's mods to the phone.
 
 ## Settings
 
-In the Mods window, on the mod's page:
-
 | Setting | Default | What it does |
 | --- | --- | --- |
-| Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window (with Compact Party on). On, your character is the list's first row as well. |
+| Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window. On, your character is the list's first row as well. |
 | Text Size | Standard | Small, Standard or Large: 14, 15 or 17 points for body text, with small print and titles to match. |
-| Plate Opacity | 88% | How solid the plates are. The client's own Panel Opacity still applies over it. |
 
 A change takes effect at once.
 
-## Changing the look
+## Changing it
 
-- The colours, sizes and the list of replaced sprites are in `lib/look.lua`.
-- The sprites in `art/` are drawn by `tools/make_art.py` (the standard library only); change a colour there and run
-  `make art`. The PNGs are committed, so the mod has no build step.
-- `make shot` draws the interface in this look without the game, into `build/shots/`: the HUD, Settings, Mods and
-  the kit's controls at a phone's upright screen. It needs a vana-client built from a branch with
-  `modern-shot --skin` (`make shot VANA_CLIENT=/path/to/vana-client`).
+- The sizes, each panel's properties and the places are in `lib/look.lua`.
+- `make shot` draws the interface in this layout without the game, into `build/shots/`, at a phone's upright
+  screen. It needs a vana-client with `modern-shot --skin` (`make shot VANA_CLIENT=/path/to/vana-client`).
 
 ## Not done, and not seen
 
-- Nothing here has been seen in a running client. The look was checked in `modern-shot` pictures only.
-- Icons (jobs, status effects, menu icons) are the client's own.
-- The round touch buttons of the iOS build are drawn by the client, not by this skin.
-- The typefaces are the client's (Fira Sans and Inter), which are the board's too.
+- This split (layout here, look elsewhere) has not been seen in a running client or on a phone; it was checked in
+  `modern-shot` pictures only. The same layout with the Flat look built in ran on the phone on 2026-12-08.
+- Where the location line, the status icons and the action menu stand follows the network box, so the client
+  places those three; this mod only picks their forms.
+- The round touch buttons of the iOS build are drawn and placed by the client.
 
 ## Licence
 

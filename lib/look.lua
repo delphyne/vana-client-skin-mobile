@@ -24,8 +24,9 @@ look.styles = { corners = "avoid" }
 -- How each HUD panel is drawn (ui.skin.panel), for a narrow screen: the party list as narrow plates with no
 -- window round them, a member's name over thin bars; the target a plate of one line; the location one line on the
 -- top row beside the network box's meter, the status icons along the same row; your HP, MP and TP as a strip over
--- the chat window; a held macro palette as the macro bar's one row. `own_row` is the Your Row setting.
-function look.panels(own_row)
+-- the chat window; both macro palettes kept up to tap (the macro bar), a held one as its one row. `own_row` is the
+-- Your Row setting; `macro_bar` is whether the bar is up now (init.lua, by the Macro Bar setting and the controller).
+function look.panels(own_row, macro_bar)
   return {
     party = { width = 144, row = 40, title = false, rest = false, experience = false, frame = false,
       numbers = false, own = own_row and true or false },
@@ -34,7 +35,7 @@ function look.panels(own_row)
     network = { form = "meter" },
     status = { form = "icons" },
     vitals = { shown = true },
-    ["macro bar"] = { held = true },
+    ["macro bar"] = { shown = macro_bar and true or false, held = true },
   }
 end
 

@@ -3,7 +3,7 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { own_row = false, text_size = "Standard" }
+local DEFAULTS = { own_row = false, macro_bar = "Without a Controller", text_size = "Standard" }
 
 -- opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
@@ -17,7 +17,13 @@ local function client(opts)
   local handlers = {}
   local known = { metrics = {}, styles = {}, panels = {} }
   for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar" }) do
-    if not lacks[n] then known.panels[n] = {} end
+    if not lacks[n] then
+      -- Every property the skin sets, but the ones the test says this client lacks ("panel.property").
+      known.panels[n] = {}
+      for prop in pairs(look.panels(true, true)[n]) do
+        if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
+      end
+    end
   end
   for _, n in ipairs({ "text", "title", "small", "pad", "radius", "line", "rows", "target" }) do
     if not lacks[n] then known.metrics[n] = {} end
@@ -57,6 +63,8 @@ local function client(opts)
       return c.settings[key]
     end },
     events = { on = function(name, fn) handlers[name] = fn end },
+    input = { pad = function() return { connected = c.pad or false } end },
+    timer = { every = function(seconds, fn) c.every, c.tick = seconds, fn end },
     log = { warn = function(text) c.warnings[#c.warnings + 1] = text end },
   }, { __index = _G })
   assert(loadfile("init.lua", "t", env))()
@@ -71,7 +79,7 @@ return {
     T.equal(c.metrics, look.metrics("Standard"))
     T.equal(c.styles, { corners = "avoid" })
     T.equal(c.places, look.places)
-    T.equal(c.panels, look.panels(false))
+    T.equal(c.panels, look.panels(false, true))
     T.equal(next(c.colours), nil)
     T.equal(next(c.frames), nil)
     T.equal(next(c.sprites), nil)
@@ -81,6 +89,37 @@ return {
   ["your own row is out of the party list unless the setting shows it"] = function()
     T.equal(client().panels.party.own, false)
     T.equal(client({ settings = { own_row = true } }).panels.party.own, true)
+  end,
+
+  ["the macro bar is up while no controller plays, or as the setting says"] = function()
+    local c = client()
+    T.equal(c.panels["macro bar"], { shown = true, held = true })
+    T.equal(c.every, 1)
+    -- A controller comes: the next look takes the bar down, and nothing is set again until it goes.
+    c.pad = true
+    c.tick()
+    T.equal(c.panels["macro bar"], { shown = false, held = true })
+    T.equal(c.resets, 2)
+    c.tick()
+    T.equal(c.resets, 2)
+    c.pad = false
+    c.tick()
+    T.equal(c.panels["macro bar"].shown, true)
+    -- Always and Never do not go by the controller.
+    c.settings.macro_bar = "Always"
+    c.pad = true
+    c.tick()
+    T.equal(c.panels["macro bar"].shown, true)
+    c.settings.macro_bar = "Never"
+    c.pad = false
+    c.tick()
+    T.equal(c.panels["macro bar"].shown, false)
+  end,
+
+  ["a property the client lacks is left out, the panel's others still set"] = function()
+    local c = client({ lacks = { "macro bar.shown" } })
+    T.equal(c.panels["macro bar"], { held = true })
+    T.equal(#c.warnings, 0)
   end,
 
   ["a changed setting sets everything again"] = function()

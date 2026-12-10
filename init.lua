@@ -9,7 +9,24 @@ local function supported()
   return ui.skin and ui.skin.style and ui.skin.metric and ui.skin.place and ui.skin.panel and ui.skin.list
 end
 
+-- Whether a controller plays (input.pad): the macro bar is for hands without one.
+local function controller()
+  return input and input.pad and input.pad().connected and true or false
+end
+
+-- The macro bar by its setting: always, never, or only while no controller plays.
+local function bar_shown(pad)
+  local when = settings.get("macro_bar")
+  if when == "Always" then return true end
+  if when == "Never" then return false end
+  return not pad
+end
+
+-- The controller as it was when the panels were last set.
+local pad_was = false
+
 local function apply()
+  pad_was = controller()
   ui.skin.reset()
   local known = ui.skin.list()
   for name, value in pairs(look.metrics(settings.get("text_size"))) do
@@ -20,14 +37,29 @@ local function apply()
   end
   for panel, place in pairs(look.places) do ui.skin.place(panel, place) end
   -- Your own row is in the party list only if the setting asks for it (the strip has your HP, MP and TP).
-  for panel, props in pairs(look.panels(settings.get("own_row"))) do
-    if known.panels[panel] then ui.skin.panel(panel, props) end
+  for panel, props in pairs(look.panels(settings.get("own_row"), bar_shown(pad_was))) do
+    -- A property this client does not have is left out (an older client has no macro bar `shown`).
+    local has = known.panels[panel]
+    if has then
+      local set = {}
+      for prop, value in pairs(props) do
+        if has[prop] then set[prop] = value end
+      end
+      ui.skin.panel(panel, set)
+    end
   end
 end
 
 if supported() then
   apply()
   events.on("settings_changed", apply)
+  -- Nothing tells a mod that a controller came or went, so look once a second and set everything again when it
+  -- has.
+  if timer and timer.every then
+    timer.every(1, function()
+      if controller() ~= pad_was then apply() end
+    end)
+  end
 else
   log.warn("Mobile Skin needs a client with ui.skin.panel and ui.skin.place; this one has neither, so nothing is changed.")
 end

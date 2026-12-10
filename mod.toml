@@ -1,5 +1,5 @@
 name = "Mobile Skin"
-version = "0.2.0"
+version = "0.3.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing
@@ -11,6 +11,13 @@ type = "bool"
 default = false
 label = "Your Row in the Party List"
 help = "Show your own character as the party list's first row. Off, the list is the other members only, and your HP, MP and TP are the strip over the chat window."
+
+[settings.macro_bar]
+type = "enum"
+options = ["Without a Controller", "Always", "Never"]
+default = "Without a Controller"
+label = "Macro Bar"
+help = "When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected, always, or never. Without the bar a palette shows only while it is held."
 
 [settings.text_size]
 type = "enum"

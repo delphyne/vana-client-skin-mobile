@@ -8,7 +8,8 @@ screen. It sets:
 - **Touch spacing**: rows, buttons and tabs half as tall again, and nothing pressed under 44 points.
 - **Where the panels stand**: the chat window along the bottom, a narrow party list on the left edge above it, the
   target near the top's middle with the cast bar under it, the location one line at the top beside a short network
-  box with the status icons along the same row, and your HP, MP and TP as a strip over the chat window. You can
+  box with the status icons along the same row, your HP, MP and TP as a strip over the chat window, and the macro
+  bar on that strip. You can
   still drag any panel; a place you have saved is kept.
 - **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 
@@ -44,6 +45,7 @@ For the iOS build, the workspace's `make ios-mods` (or `make ios-sync`) copies t
 | Setting | Default | What it does |
 | --- | --- | --- |
 | Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window. On, your character is the list's first row as well. |
+| Macro Bar | Without a Controller | When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected (looked at once a second), Always, or Never. Without the bar a palette shows only while it is held (Ctrl, Alt, a controller's triggers). |
 | Text Size | Standard | Small, Standard or Large: 14, 15 or 17 points for body text, with small print and titles to match. |
 
 A change takes effect at once.

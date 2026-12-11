@@ -3,7 +3,7 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { own_row = false, macro_bar = "Without a Controller", text_size = "Standard" }
+local DEFAULTS = { own_row = false, macro_bar = "Without a Controller", text_size = "Standard", suggestions = "All" }
 
 -- opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
@@ -16,11 +16,11 @@ local function client(opts)
   for k, v in pairs(opts.settings or {}) do c.settings[k] = v end
   local handlers = {}
   local known = { metrics = {}, styles = {}, panels = {} }
-  for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar" }) do
+  for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar", "combat", "command" }) do
     if not lacks[n] then
       -- Every property the skin sets, but the ones the test says this client lacks ("panel.property").
       known.panels[n] = {}
-      for prop in pairs(look.panels(true, true)[n]) do
+      for prop in pairs(look.panels(true, true, 0)[n]) do
         if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
       end
     end
@@ -89,6 +89,18 @@ return {
   ["your own row is out of the party list unless the setting shows it"] = function()
     T.equal(client().panels.party.own, false)
     T.equal(client({ settings = { own_row = true } }).panels.party.own, true)
+  end,
+  ["both menus are their rows alone in two columns, and the battle menu's limit follows its setting"] = function()
+    local c = client()
+    T.equal(c.panels.combat, { width = 340, title = false, columns = 2 })
+    T.equal(c.panels.command, { width = 320, title = false, columns = 2 })
+    T.equal(client({ settings = { suggestions = "2" } }).panels.combat.suggestions, 2)
+    T.equal(client({ settings = { suggestions = "None" } }).panels.combat.suggestions, 0)
+    -- A client whose menus have no properties is left alone; one without the limit gets the rest.
+    local old = client({ settings = { suggestions = "2" }, lacks = { "combat", "command" } })
+    T.equal({ old.panels.combat, old.panels.command }, {})
+    T.equal(client({ settings = { suggestions = "2" }, lacks = { "combat.suggestions" } }).panels.combat,
+      { width = 340, title = false, columns = 2 })
   end,
 
   ["the macro bar is up while no controller plays, or as the setting says"] = function()

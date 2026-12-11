@@ -25,9 +25,15 @@ look.styles = { corners = "avoid" }
 -- window round them, a member's name over thin bars; the target a plate of one line; the location one line on the
 -- top row beside the network box's meter, the status icons along the same row; your HP, MP and TP as a strip over
 -- the chat window; both macro palettes kept up to tap (the macro bar), a held one as its one row. `own_row` is the
--- Your Row setting; `macro_bar` is whether the bar is up now (init.lua, by the Macro Bar setting and the controller).
-function look.panels(own_row, macro_bar)
+-- Your Row setting; `macro_bar` is whether the bar is up now (init.lua, by the Macro Bar setting and the controller);
+-- `suggestions` is the most rows a mod (Battle Suggestions) may put over the battle menu's commands, nil for all
+-- of them. The battle menu and the main menu are their rows alone, two to a row, so each is about half as tall:
+-- the top bar names the menu already, and the target has its own plate. The widths leave a column room for its
+-- label at the Large text size.
+function look.panels(own_row, macro_bar, suggestions)
   return {
+    combat = { width = 340, title = false, columns = 2, suggestions = suggestions },
+    command = { width = 320, title = false, columns = 2 },
     party = { width = 144, row = 40, title = false, rest = false, experience = false, frame = false,
       numbers = false, own = own_row and true or false },
     target = { form = "plate", width = 330 },
@@ -37,6 +43,12 @@ function look.panels(own_row, macro_bar)
     vitals = { shown = true },
     ["macro bar"] = { shown = macro_bar and true or false, held = true },
   }
+end
+
+-- The Suggestions in the Battle Menu setting as the most rows: nil for All (and for a value not known).
+local MOST = { ["3"] = 3, ["2"] = 2, ["1"] = 1, None = 0 }
+function look.suggestions(setting)
+  return MOST[setting]
 end
 
 -- Where the panels stand until the player moves them (ui.skin.place): shares of the screen, `bottom` for the

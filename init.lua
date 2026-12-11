@@ -37,7 +37,8 @@ local function apply()
   end
   for panel, place in pairs(look.places) do ui.skin.place(panel, place) end
   -- Your own row is in the party list only if the setting asks for it (the strip has your HP, MP and TP).
-  for panel, props in pairs(look.panels(settings.get("own_row"), bar_shown(pad_was))) do
+  for panel, props in pairs(look.panels(settings.get("own_row"), bar_shown(pad_was),
+    look.suggestions(settings.get("suggestions")))) do
     -- A property this client does not have is left out (an older client has no macro bar `shown`).
     local has = known.panels[panel]
     if has then

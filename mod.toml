@@ -1,5 +1,5 @@
 name = "Mobile Skin"
-version = "0.3.0"
+version = "0.4.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing
@@ -25,3 +25,10 @@ options = ["Small", "Standard", "Large"]
 default = "Standard"
 label = "Text Size"
 help = "The size of the interface's text: 14, 15 or 17 points for body text, with small print and titles to match."
+
+[settings.suggestions]
+type = "enum"
+options = ["All", "3", "2", "1", "None"]
+default = "All"
+label = "Suggestions in the Battle Menu"
+help = "The most rows a mod such as Battle Suggestions may put over the battle menu's commands: all of them, the first three, two or one, or none. Fewer rows make a shorter menu."

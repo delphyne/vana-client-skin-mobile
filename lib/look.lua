@@ -6,16 +6,16 @@ local look = {}
 
 -- Text sizes by the Text Size setting: body, small print, titles.
 local SIZES = {
-  Small = { text = 14, small = 12.5, title = 16 },
-  Standard = { text = 15, small = 13, title = 17 },
-  Large = { text = 17, small = 14.5, title = 19 },
+  Small = { ui = 14, small = 12.5, title = 16 },
+  Standard = { ui = 15, small = 13, title = 17 },
+  Large = { ui = 17, small = 14.5, title = 19 },
 }
 
 -- The sizes for a Text Size (an unknown one is Standard): the text, tighter padding inside the panels, and a
 -- finger's sizes: rows half as tall again, and nothing pressed under 44 points.
 function look.metrics(size)
   local s = SIZES[size] or SIZES.Standard
-  return { text = s.text, small = s.small, title = s.title, pad = 0.6, rows = 1.5, target = 44 }
+  return { ui = s.ui, small = s.small, title = s.title, pad = 0.6, rows = 1.5, target = 44 }
 end
 
 -- The panels kept out of the screen's rounded corners (ui.skin.style).

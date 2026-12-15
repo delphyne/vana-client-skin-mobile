@@ -25,10 +25,10 @@ local function client(opts)
       end
     end
   end
-  for _, n in ipairs({ "text", "title", "small", "pad", "radius", "line", "rows", "target" }) do
+  for _, n in ipairs({ "ui", "title", "small", "pad", "rows", "target" }) do
     if not lacks[n] then known.metrics[n] = {} end
   end
-  for _, n in ipairs({ "borders", "rows", "tabs", "corners" }) do
+  for _, n in ipairs({ "corners" }) do
     if not lacks[n] then known.styles[n] = {} end
   end
   local skin = {
@@ -138,7 +138,7 @@ return {
     local c = client()
     c.settings.text_size, c.settings.own_row = "Large", true
     c.fire("settings_changed", "text_size", "Large")
-    T.equal(c.metrics.text, 17)
+    T.equal(c.metrics.ui, 17)
     T.equal(c.panels.party.own, true)
     T.equal(c.resets, 2)
   end,

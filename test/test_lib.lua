@@ -4,9 +4,9 @@ local look = require("lib.look")
 
 return {
   ["the text sizes follow the setting, and an unknown one is Standard"] = function()
-    T.equal(look.metrics("Standard"), { text = 15, small = 13, title = 17, pad = 0.6, rows = 1.5, target = 44 })
-    T.equal(look.metrics("Small").text, 14)
-    T.equal(look.metrics("Large").text, 17)
+    T.equal(look.metrics("Standard"), { ui = 15, small = 13, title = 17, pad = 0.6, rows = 1.5, target = 44 })
+    T.equal(look.metrics("Small").ui, 14)
+    T.equal(look.metrics("Large").ui, 17)
     T.equal(look.metrics("Huge"), look.metrics("Standard"))
     T.equal(look.metrics(nil), look.metrics("Standard"))
   end,

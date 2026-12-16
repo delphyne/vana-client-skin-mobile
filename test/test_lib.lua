@@ -38,12 +38,26 @@ return {
     T.equal(a, b)
   end,
 
-  ["a place is shares of the screen"] = function()
+  ["a place is shares of the screen, or on another panel"] = function()
     for panel, p in pairs(look.places) do
-      for key, v in pairs(p) do
-        assert(key == "x" or key == "y" or key == "bottom", panel .. "." .. key)
-        assert(v >= -1 and v <= 1, panel .. "." .. key)
+      if p.on then
+        assert(type(p.on) == "string", panel .. ".on")
+        for key in pairs(p) do assert(key == "on" or key == "gap" or key == "dx", panel .. "." .. key) end
+      else
+        for key, v in pairs(p) do
+          assert(key == "x" or key == "y" or key == "bottom", panel .. "." .. key)
+          assert(v >= -1 and v <= 1, panel .. "." .. key)
+        end
       end
     end
+  end,
+
+  ["the target stands on the macro bar, right of the party list"] = function()
+    T.equal(look.places.target, { on = "macro bar", gap = 4, dx = 148 })
+    assert(look.places.target.dx >= look.panels(true, true).party.width)
+  end,
+
+  ["the macro bar has set arrows in place of its labels"] = function()
+    T.equal(look.panels(true, true)["macro bar"].labels, false)
   end,
 }

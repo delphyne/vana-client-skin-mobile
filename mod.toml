@@ -1,5 +1,5 @@
 name = "Mobile Skin"
-version = "0.4.0"
+version = "0.5.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing

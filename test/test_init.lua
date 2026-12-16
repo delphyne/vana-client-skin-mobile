@@ -105,12 +105,12 @@ return {
 
   ["the macro bar is up while no controller plays, or as the setting says"] = function()
     local c = client()
-    T.equal(c.panels["macro bar"], { shown = true, held = true })
+    T.equal(c.panels["macro bar"], { shown = true, held = true, labels = false })
     T.equal(c.every, 1)
     -- A controller comes: the next look takes the bar down, and nothing is set again until it goes.
     c.pad = true
     c.tick()
-    T.equal(c.panels["macro bar"], { shown = false, held = true })
+    T.equal(c.panels["macro bar"], { shown = false, held = true, labels = false })
     T.equal(c.resets, 2)
     c.tick()
     T.equal(c.resets, 2)
@@ -130,7 +130,7 @@ return {
 
   ["a property the client lacks is left out, the panel's others still set"] = function()
     local c = client({ lacks = { "macro bar.shown" } })
-    T.equal(c.panels["macro bar"], { held = true })
+    T.equal(c.panels["macro bar"], { held = true, labels = false })
     T.equal(#c.warnings, 0)
   end,
 

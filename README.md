@@ -11,9 +11,11 @@ screen. It sets:
   tighter padding inside the panels.
 - **Touch spacing**: rows, buttons and tabs half as tall again, and nothing pressed under 44 points.
 - **Where the panels stand**: the chat window along the bottom, a narrow party list on the left edge above it, the
-  target near the top's middle with the cast bar under it, the location one line at the top beside a short network
-  box with the status icons along the same row, your HP, MP and TP as a strip over the chat window, and the macro
-  bar on that strip. The battle menu and the main menu are their rows alone, two to a row, with no title row. You can
+  cast bar near the top's middle, the location one line at the top beside a short network box with the status icons
+  along the same row, your HP, MP and TP as a strip over the chat window, the macro bar on that strip, and the target
+  on the macro bar, right of the party list (on the strip while the bar is hidden: with a controller, or during an
+  event). The macro bar's rows have arrows that turn the macro set in place of Ctrl and Alt labels. The battle menu
+  and the main menu are their rows alone, two to a row, with no title row. You can
   still drag any panel; a place you have saved is kept.
 - **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 

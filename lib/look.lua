@@ -24,7 +24,8 @@ look.styles = { corners = "avoid" }
 -- How each HUD panel is drawn (ui.skin.panel), for a narrow screen: the party list as narrow plates with no
 -- window round them, a member's name over thin bars; the target a plate of one line; the location one line on the
 -- top row beside the network box's meter, the status icons along the same row; your HP, MP and TP as a strip over
--- the chat window; both macro palettes kept up to tap (the macro bar), a held one as its one row. `own_row` is the
+-- the chat window; both macro palettes kept up to tap (the macro bar), a held one as its one row, with arrows that
+-- turn the set in place of the Ctrl and Alt labels (a phone has no such keys). `own_row` is the
 -- Your Row setting; `macro_bar` is whether the bar is up now (init.lua, by the Macro Bar setting and the controller);
 -- `suggestions` is the most rows a mod (Battle Suggestions) may put over the battle menu's commands, nil for all
 -- of them. The battle menu and the main menu are their rows alone, two to a row, so each is about half as tall:
@@ -41,7 +42,7 @@ function look.panels(own_row, macro_bar, suggestions)
     network = { form = "meter" },
     status = { form = "icons" },
     vitals = { shown = true },
-    ["macro bar"] = { shown = macro_bar and true or false, held = true },
+    ["macro bar"] = { shown = macro_bar and true or false, held = true, labels = false },
   }
 end
 
@@ -52,14 +53,16 @@ function look.suggestions(setting)
 end
 
 -- Where the panels stand until the player moves them (ui.skin.place): shares of the screen, `bottom` for the
--- panels that grow upward. The chat window on the left edge (it takes a narrow screen's width), the party list on
--- the left edge over the chat window's stack, the target near the top's middle, the cast bar and the pending
--- action under it. The location line, the status icons and the action menu follow the network box and are placed
--- by the client.
+-- panels that grow upward, or an anchor to another panel. The chat window on the left edge (it takes a narrow
+-- screen's width), the party list on the left edge over the chat window's stack, the target on the macro bar right
+-- of the party list's width (the bar stands on the vitals strip, which stands on the chat window; while the bar is
+-- hidden, with a controller or during an event, it takes no room and the target is on the strip), the cast bar and
+-- the pending action near the top's middle. The location line, the status icons and the action menu follow the
+-- network box and are placed by the client.
 look.places = {
   chat = { x = 0, bottom = 0.9998 },
   party = { x = 0.004, bottom = 0.6 },
-  target = { x = 0.28, y = 0.2 },
+  target = { on = "macro bar", gap = 4, dx = 148 },
   pending = { x = 0.3, y = 0.29 },
   cast = { x = 0.3, y = 0.34 },
 }

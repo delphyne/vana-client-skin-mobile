@@ -1,10 +1,17 @@
 name = "Mobile Skin"
-version = "0.5.0"
+version = "0.6.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing
 #   is sent.
 permissions = ["ui.native"]
+
+[settings.use_on]
+type = "enum"
+options = ["Phones", "Phones and Tablets", "Every Device"]
+default = "Phones"
+label = "Use This Layout On"
+help = "The kinds of device this layout is used on. On any other the mod can stay switched on and changes nothing, so machines that share their settings need no switching."
 
 [settings.own_row]
 type = "bool"
@@ -28,7 +35,14 @@ help = "The size of the interface's text: 14, 15 or 17 points for body text, wit
 
 [settings.suggestions]
 type = "enum"
-options = ["All", "3", "2", "1", "None"]
-default = "All"
+options = ["All", "4", "3", "2", "1", "None"]
+default = "4"
 label = "Suggestions in the Battle Menu"
-help = "The most rows a mod such as Battle Suggestions may put over the battle menu's commands: all of them, the first three, two or one, or none. Fewer rows make a shorter menu."
+help = "The most rows a mod such as Battle Suggestions may put over the battle menu's commands: all of them, the first four, three, two or one, or none. They stand two to a row, so four take two rows and two take one."
+
+[settings.menu_rows]
+type = "enum"
+options = ["1", "2", "3", "All"]
+default = "2"
+label = "Command Rows in the Battle Menu"
+help = "How many rows of commands the battle menu shows, three to a row. When there are more, the last place is More, which opens the rest."

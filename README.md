@@ -12,10 +12,11 @@ screen. It sets:
 - **Touch spacing**: rows, buttons and tabs half as tall again, and nothing pressed under 44 points.
 - **Where the panels stand**: the chat window along the bottom, a narrow party list on the left edge above it, the
   cast bar near the top's middle, the location one line at the top beside a short network box with the status icons
-  along the same row, your HP, MP and TP as a strip over the chat window, the macro bar on that strip, and the target
-  on the macro bar, right of the party list (on the strip while the bar is hidden: with a controller, or during an
-  event). The macro bar's rows have arrows that turn the macro set in place of Ctrl and Alt labels. The battle menu
-  and the main menu are their rows alone, two to a row, with no title row. You can
+  along the same row, the macro bar on the chat window, your HP, MP and TP as a strip on that bar (on the chat window
+  while the bar is hidden: with a controller, or during an event), and the party list and the target side by side on
+  the strip. The macro bar's rows have arrows that turn the macro set in place of Ctrl and Alt labels. The battle menu
+  hangs under the top bar, up to the round buttons: suggestions two to a row over commands three to a row, the commands
+  past two rows behind **More**. The main menu is two columns. Neither has a title row. You can
   still drag any panel; a place you have saved is kept.
 - **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 
@@ -23,7 +24,9 @@ It sets **no look**: no borders, fills, colours, fonts or art. Use it with a loo
 or with the client's own look. Unloading it gives the client's sizes and layout back. It reads nothing from the
 game and sends nothing.
 
-It was made for the iOS build of the client on an upright phone screen, but nothing in it is tied to a phone.
+It was made for the iOS build of the client on an upright phone screen. It is used on phones only unless the setting
+**Use This Layout On** says more: on a computer or a tablet the mod can stay switched on and changes nothing, so
+machines that share their list of mods (the settings sync) need no switching.
 
 ## What it needs
 
@@ -31,6 +34,9 @@ Skin calls that upstream vana-client does not have yet: `ui.skin.metric` (with `
 `ui.skin.panel` (each HUD panel's width, rows, parts and form), `ui.skin.place` and `ui.skin.style("corners")`.
 The two menus' properties (`combat` and `command`: `width`, `title`, `columns`, and the battle menu's
 `suggestions`) are newer still, on the fork's `integration` since 2026-12-11.
+The kind of device is `client.platform`, and the vitals strip's place over the macro bar needs a client whose
+`ui.skin.place` takes `vitals`. A client without the first has the layout wherever the mod is on, as before 0.6.0; one
+without the second keeps the strip under the bar.
 They are in the fork `delphyne/vana-client`. On a client without `ui.skin.panel` the mod changes nothing and
 writes one warning to the client's log; a metric, style or panel a client does not know is left out.
 
@@ -52,9 +58,11 @@ For the iOS build, the workspace's `make ios-mods` (or `make ios-sync`) copies t
 
 | Setting | Default | What it does |
 | --- | --- | --- |
+| Use This Layout On | Phones | Phones, Phones and Tablets, or Every Device. On any other device the mod changes nothing. |
 | Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window. On, your character is the list's first row as well. |
 | Macro Bar | Without a Controller | When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected (looked at once a second), Always, or Never. Without the bar a palette shows only while it is held (Ctrl, Alt, a controller's triggers). |
-| Suggestions in the Battle Menu | All | The most rows a mod such as Battle Suggestions may put over the battle menu's commands: All, 3, 2, 1 or None. It needs a client whose battle menu has the `suggestions` property; on another the setting does nothing. |
+| Command Rows in the Battle Menu | 2 | 1, 2, 3 or All. With more commands than fit, the last place is More, which opens the rest under the others. |
+| Suggestions in the Battle Menu | 4 | The most rows a mod such as Battle Suggestions may put over the battle menu's commands, two to a row: All, 4, 3, 2, 1 or None. It needs a client whose battle menu has the `suggestions` property; on another the setting does nothing. |
 | Text Size | Standard | Small, Standard or Large: 14, 15 or 17 points for body text, with small print and titles to match. |
 
 A change takes effect at once.

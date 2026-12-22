@@ -3,9 +3,9 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { own_row = false, macro_bar = "Without a Controller", text_size = "Standard", suggestions = "All" }
+local DEFAULTS = { use_on = "Phones", own_row = false, macro_bar = "Without a Controller", text_size = "Standard", suggestions = "4", menu_rows = "2" }
 
--- opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
+-- opts.device: what client.platform says (a phone; false: a client without it). opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
   opts = opts or {}
   local lacks = {}
@@ -49,7 +49,10 @@ local function client(opts)
       c.metrics[name] = v
     end,
   }
-  skin.place = function(panel, v) c.places[panel] = v end
+  skin.place = function(panel, v)
+    if lacks["place " .. panel] then error("no panel to place " .. panel) end
+    c.places[panel] = v
+  end
   if not opts.old then
     skin.panel = function(panel, v)
       assert(known.panels[panel], "no panel " .. panel)
@@ -58,6 +61,8 @@ local function client(opts)
   end
   local env = setmetatable({
     ui = { skin = skin },
+    client = opts.device ~= false and { platform = function() return { os = "ios", device = opts.device or "phone" } end }
+      or {},
     settings = { get = function(key)
       assert(DEFAULTS[key] ~= nil, "no setting " .. key)
       return c.settings[key]
@@ -79,7 +84,7 @@ return {
     T.equal(c.metrics, look.metrics("Standard"))
     T.equal(c.styles, { corners = "avoid" })
     T.equal(c.places, look.places)
-    T.equal(c.panels, look.panels(false, true))
+    T.equal(c.panels, look.panels(false, true, 4))
     T.equal(next(c.colours), nil)
     T.equal(next(c.frames), nil)
     T.equal(next(c.sprites), nil)
@@ -90,9 +95,11 @@ return {
     T.equal(client().panels.party.own, false)
     T.equal(client({ settings = { own_row = true } }).panels.party.own, true)
   end,
-  ["both menus are their rows alone in two columns, and the battle menu's limit follows its setting"] = function()
+  ["both menus are their rows alone in columns, and the battle menu's limit follows its setting"] = function()
     local c = client()
-    T.equal(c.panels.combat, { width = 340, title = false, columns = 2 })
+    T.equal(c.panels.combat, { width = 590, title = false, columns = 3, rows = 2, suggestion_columns = 2, suggestions = 4 })
+    T.equal(client({ settings = { suggestions = "All" } }).panels.combat.suggestions, nil)
+    T.equal(client({ settings = { menu_rows = "All" } }).panels.combat.rows, 0)
     T.equal(c.panels.command, { width = 320, title = false, columns = 2 })
     T.equal(client({ settings = { suggestions = "2" } }).panels.combat.suggestions, 2)
     T.equal(client({ settings = { suggestions = "None" } }).panels.combat.suggestions, 0)
@@ -100,7 +107,7 @@ return {
     local old = client({ settings = { suggestions = "2" }, lacks = { "combat", "command" } })
     T.equal({ old.panels.combat, old.panels.command }, {})
     T.equal(client({ settings = { suggestions = "2" }, lacks = { "combat.suggestions" } }).panels.combat,
-      { width = 340, title = false, columns = 2 })
+      { width = 590, title = false, columns = 3, rows = 2, suggestion_columns = 2 })
   end,
 
   ["the macro bar is up while no controller plays, or as the setting says"] = function()
@@ -132,6 +139,35 @@ return {
     local c = client({ lacks = { "macro bar.shown" } })
     T.equal(c.panels["macro bar"], { held = true, labels = false })
     T.equal(#c.warnings, 0)
+  end,
+
+  ["on a computer or a tablet nothing is set, until the setting takes that device in"] = function()
+    for _, device in ipairs({ "computer", "tablet" }) do
+      local c = client({ device = device })
+      T.equal({ c.metrics, c.styles, c.places, c.panels, c.warnings }, { {}, {}, {}, {}, {} })
+      -- A controller coming changes nothing either.
+      c.pad = true
+      c.tick()
+      T.equal(c.panels, {})
+      c.settings.use_on = "Every Device"
+      c.fire("settings_changed", "use_on", "Every Device")
+      T.equal(c.places, look.places)
+      c.settings.use_on = "Phones"
+      c.fire("settings_changed", "use_on", "Phones")
+      T.equal({ c.metrics, c.styles, c.places, c.panels }, { {}, {}, {}, {} })
+    end
+    T.equal(client({ device = "tablet", settings = { use_on = "Phones and Tablets" } }).places, look.places)
+  end,
+
+  ["a client that does not say what it runs on has the layout set"] = function()
+    T.equal(client({ device = false }).places, look.places)
+  end,
+
+  ["a client that cannot place the vitals strip gets the other places, and says so"] = function()
+    local c = client({ lacks = { "place vitals" } })
+    T.equal(c.places.vitals, nil)
+    T.equal(c.places.target, look.places.target)
+    T.equal(#c.warnings, 1)
   end,
 
   ["a changed setting sets everything again"] = function()

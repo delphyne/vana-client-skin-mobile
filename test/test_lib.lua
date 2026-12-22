@@ -43,6 +43,8 @@ return {
       if p.on then
         assert(type(p.on) == "string", panel .. ".on")
         for key in pairs(p) do assert(key == "on" or key == "gap" or key == "dx", panel .. "." .. key) end
+      elseif p.anchor then
+        assert(type(p.anchor.to) == "string", panel .. ".anchor.to")
       else
         for key, v in pairs(p) do
           assert(key == "x" or key == "y" or key == "bottom", panel .. "." .. key)
@@ -52,9 +54,28 @@ return {
     end
   end,
 
-  ["the target stands on the macro bar, right of the party list"] = function()
-    T.equal(look.places.target, { on = "macro bar", gap = 4, dx = 148 })
+  ["the vitals strip is on the macro bar, the party list and the target beside each other on the strip"] = function()
+    T.equal(look.places.vitals, { on = "macro bar", gap = 0 })
+    T.equal(look.places.party, { on = "vitals", gap = 4 })
+    T.equal(look.places.target, { on = "vitals", gap = 4, dx = 148 })
     assert(look.places.target.dx >= look.panels(true, true).party.width)
+  end,
+
+  ["the layout is a phone's unless the setting says more"] = function()
+    local function on(setting)
+      return { look.used(setting, "phone"), look.used(setting, "tablet"), look.used(setting, "computer") }
+    end
+    T.equal(on("Phones"), { true, false, false })
+    T.equal(on("Phones and Tablets"), { true, true, false })
+    T.equal(on("Every Device"), { true, true, true })
+    T.equal(on("Fridges"), on("Phones"))
+    T.equal(look.used("Phones", nil), true)
+  end,
+
+  ["the battle menu's command rows"] = function()
+    T.equal({ look.rows("1"), look.rows("2"), look.rows("3"), look.rows("All"), look.rows(nil) }, { 1, 2, 3, 0, 2 })
+    T.equal(look.panels(false, true, 4, 0).combat.rows, 0)
+    T.equal(look.suggestions("4"), 4)
   end,
 
   ["the macro bar has set arrows in place of its labels"] = function()

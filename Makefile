@@ -98,6 +98,6 @@ shot:
 	@mkdir -p "$(SHOT_DIR)"
 	@for v in hud settings mods kit; do \
 	  flag="--$$v"; [ $$v = hud ] && flag=""; \
-	  "$(VANA_CLIENT)" modern-shot $(SHOT_SIZE) $(SHOT_FLAGS) $$flag --skin "$(CURDIR)" --out "$(SHOT_DIR)/$$v.png" 2>/dev/null \
+	  "$(VANA_CLIENT)" modern-shot $(SHOT_SIZE) $(SHOT_FLAGS) $$flag --skin "$(CURDIR)" --skin-set "use_on=Every Device" --out "$(SHOT_DIR)/$$v.png" 2>/dev/null \
 	    || { echo "modern-shot failed: this vana-client may not have --skin (see README, What it needs)" >&2; exit 1; }; \
 	done

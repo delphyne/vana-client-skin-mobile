@@ -28,12 +28,14 @@ look.styles = { corners = "avoid" }
 -- turn the set in place of the Ctrl and Alt labels (a phone has no such keys). `own_row` is the
 -- Your Row setting; `macro_bar` is whether the bar is up now (init.lua, by the Macro Bar setting and the controller);
 -- `suggestions` is the most rows a mod (Battle Suggestions) may put over the battle menu's commands, nil for all
--- of them. The battle menu and the main menu are their rows alone, two to a row, so each is about half as tall:
--- the top bar names the menu already, and the target has its own plate. The widths leave a column room for its
--- label at the Large text size.
-function look.panels(own_row, macro_bar, suggestions)
+-- of them, two to a row; `rows` is how many rows of its commands show before the rest fold behind More, 0 for all.
+-- The battle menu and the main menu are their rows alone: the top bar names the menu already, and the target has its
+-- own plate. The battle menu takes an upright phone's width up to the round buttons, three commands to a row; the main
+-- menu has two. The widths leave a column room for its label at the Large text size.
+function look.panels(own_row, macro_bar, suggestions, rows)
   return {
-    combat = { width = 340, title = false, columns = 2, suggestions = suggestions },
+    combat = { width = 590, title = false, columns = 3, rows = rows or 2, suggestion_columns = 2,
+      suggestions = suggestions },
     command = { width = 320, title = false, columns = 2 },
     party = { width = 144, row = 40, title = false, rest = false, experience = false, frame = false,
       numbers = false, own = own_row and true or false },
@@ -47,24 +49,43 @@ function look.panels(own_row, macro_bar, suggestions)
 end
 
 -- The Suggestions in the Battle Menu setting as the most rows: nil for All (and for a value not known).
-local MOST = { ["3"] = 3, ["2"] = 2, ["1"] = 1, None = 0 }
+local MOST = { ["4"] = 4, ["3"] = 3, ["2"] = 2, ["1"] = 1, None = 0 }
 function look.suggestions(setting)
   return MOST[setting]
 end
 
+-- The Command Rows in the Battle Menu setting as a number: 0 for All, 2 for a value not known.
+local ROWS = { ["1"] = 1, ["2"] = 2, ["3"] = 3, All = 0 }
+function look.rows(setting)
+  return ROWS[setting] or 2
+end
+
 -- Where the panels stand until the player moves them (ui.skin.place): shares of the screen, `bottom` for the
 -- panels that grow upward, or an anchor to another panel. The chat window on the left edge (it takes a narrow
--- screen's width), the party list on the left edge over the chat window's stack, the target on the macro bar right
--- of the party list's width (the bar stands on the vitals strip, which stands on the chat window; while the bar is
--- hidden, with a controller or during an event, it takes no room and the target is on the strip), the cast bar and
--- the pending action near the top's middle. The location line, the status icons and the action menu follow the
--- network box and are placed by the client.
+-- screen's width), the macro bar on it, the vitals strip on the bar (while the bar is hidden, with a controller or
+-- during an event, it takes no room and the strip is on the chat window), and on the strip the party list at the left
+-- with the target right of its width; the cast bar and the pending action near the top's middle. The battle menu hangs from
+-- the network box, its right edge left of the round buttons' column. The location line and the status icons follow that
+-- box too and are placed by the client.
 look.places = {
   chat = { x = 0, bottom = 0.9998 },
-  party = { x = 0.004, bottom = 0.6 },
-  target = { on = "macro bar", gap = 4, dx = 148 },
+  combat = { anchor = { to = "network", from = { 1, 0 }, at = { 1, 1 }, off = { -46, 3 } } },
+  vitals = { on = "macro bar", gap = 0 },
+  party = { on = "vitals", gap = 4 },
+  target = { on = "vitals", gap = 4, dx = 148 },
   pending = { x = 0.3, y = 0.29 },
   cast = { x = 0.3, y = 0.34 },
 }
+
+-- Whether the layout is used on `device` (client.platform's: computer, phone or tablet) by the Use This Layout On
+-- setting. A client that does not say what it runs on (nil) takes it, as the mod did before it could ask.
+local DEVICES = {
+  Phones = { phone = true },
+  ["Phones and Tablets"] = { phone = true, tablet = true },
+}
+function look.used(setting, device)
+  if device == nil or setting == "Every Device" then return true end
+  return (DEVICES[setting] or DEVICES.Phones)[device] or false
+end
 
 return look

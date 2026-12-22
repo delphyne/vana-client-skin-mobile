@@ -22,12 +22,18 @@ local function bar_shown(pad)
   return not pad
 end
 
+-- What the client runs on: computer, phone or tablet; nil from a client that does not say.
+local device = client and client.platform and client.platform().device
+
 -- The controller as it was when the panels were last set.
 local pad_was = false
 
 local function apply()
   pad_was = controller()
   ui.skin.reset()
+  -- On another kind of device the mod stays on and sets nothing: the list of mods switched on is shared by every
+  -- machine that syncs its settings.
+  if not look.used(settings.get("use_on"), device) then return end
   local known = ui.skin.list()
   for name, value in pairs(look.metrics(settings.get("text_size"))) do
     if known.metrics[name] then ui.skin.metric(name, value) end
@@ -35,10 +41,13 @@ local function apply()
   for what, name in pairs(look.styles) do
     if known.styles[what] then ui.skin.style(what, name) end
   end
-  for panel, place in pairs(look.places) do ui.skin.place(panel, place) end
+  for panel, place in pairs(look.places) do
+    -- A client that cannot place the vitals strip keeps it under the macro bar.
+    if not pcall(ui.skin.place, panel, place) then log.warn("Mobile Skin: this client cannot place " .. panel) end
+  end
   -- Your own row is in the party list only if the setting asks for it (the strip has your HP, MP and TP).
   for panel, props in pairs(look.panels(settings.get("own_row"), bar_shown(pad_was),
-    look.suggestions(settings.get("suggestions")))) do
+    look.suggestions(settings.get("suggestions")), look.rows(settings.get("menu_rows")))) do
     -- A property this client does not have is left out (an older client has no macro bar `shown`).
     local has = known.panels[panel]
     if has then

@@ -16,8 +16,12 @@ screen. It sets:
   while the bar is hidden: with a controller, or during an event), and the party list and the target side by side on
   the strip. The macro bar's rows have arrows that turn the macro set in place of Ctrl and Alt labels. The battle menu
   hangs under the top bar, up to the round buttons: suggestions two to a row over commands three to a row, the commands
-  past two rows behind **More**. The main menu is two columns. Neither has a title row. You can
-  still drag any panel; a place you have saved is kept.
+  past two rows behind **More**. The main menu is two columns. Neither has a title row. With
+  **Lock Panels** off you can drag any of them, and a place you have saved is kept.
+- **On a screen held sideways**: the party list in the bottom right corner, the chat window along the bottom up to
+  it (six lines), the target on the party list and as wide, your HP, MP and TP on the chat window with the cast bar over
+  their middle, and no macro bar.
+  The mod looks at the screen's shape once a second.
 - **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 
 It sets **no look**: no borders, fills, colours, fonts or art. Use it with a look skin (Flat Skin, Vana'diel Skin)
@@ -32,6 +36,7 @@ machines that share their list of mods (the settings sync) need no switching.
 
 Skin calls that upstream vana-client does not have yet: `ui.skin.metric` (with `rows` and `target`),
 `ui.skin.panel` (each HUD panel's width, rows, parts and form), `ui.skin.place` and `ui.skin.style("corners")`.
+The sideways layout needs the `chat` panel's `width`; a client without it has the upright layout both ways.
 The two menus' properties (`combat` and `command`: `width`, `title`, `columns`, and the battle menu's
 `suggestions`) are newer still, on the fork's `integration` since 2026-12-11.
 The kind of device is `client.platform`, and the vitals strip's place over the macro bar needs a client whose
@@ -61,6 +66,8 @@ For the iOS build, the workspace's `make ios-mods` (or `make ios-sync`) copies t
 | Use This Layout On | Phones | Phones, Phones and Tablets, or Every Device. On any other device the mod changes nothing. |
 | Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window. On, your character is the list's first row as well. |
 | Macro Bar | Without a Controller | When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected (looked at once a second), Always, or Never. Without the bar a palette shows only while it is held (Ctrl, Alt, a controller's triggers). |
+| Macro Bar Sideways | off | On, the macro bar is up on a screen held sideways too, when Macro Bar has it up. |
+| Lock Panels | on | The chat window, party list, vitals, target, cast bar, pending action and macro bar stay where this layout puts them, whatever was saved before. Off, they can be dragged and a saved place is used again. It needs a client whose panels have `locked`. |
 | Command Rows in the Battle Menu | 2 | 1, 2, 3 or All. With more commands than fit, the last place is More, which opens the rest under the others. |
 | Suggestions in the Battle Menu | 4 | The most rows a mod such as Battle Suggestions may put over the battle menu's commands, two to a row: All, 4, 3, 2, 1 or None. It needs a client whose battle menu has the `suggestions` property; on another the setting does nothing. |
 | Text Size | Standard | Small, Standard or Large: 14, 15 or 17 points for body text, with small print and titles to match. |

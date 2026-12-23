@@ -14,8 +14,10 @@ local function controller()
   return input and input.pad and input.pad().connected and true or false
 end
 
--- The macro bar by its setting: always, never, or only while no controller plays.
-local function bar_shown(pad)
+-- The macro bar by its settings: always, never, or only while no controller plays; on a sideways screen only if
+-- that is asked for too.
+local function bar_shown(pad, wide)
+  if wide and not settings.get("macro_bar_wide") then return false end
   local when = settings.get("macro_bar")
   if when == "Always" then return true end
   if when == "Never" then return false end
@@ -25,11 +27,18 @@ end
 -- What the client runs on: computer, phone or tablet; nil from a client that does not say.
 local device = client and client.platform and client.platform().device
 
--- The controller as it was when the panels were last set.
-local pad_was = false
+-- The controller and the sideways screen's width (nil upright) as they were when the panels were last set.
+local pad_was, wide_was = false, nil
+
+-- The width in points of a screen held sideways, nil for an upright one. A client whose chat window has no width to
+-- set has the upright layout both ways: the party list would stand on the chat window.
+local function wide()
+  if not (hud and hud.screen and ui.skin.list().panels.chat) then return nil end
+  return look.wide(hud.screen())
+end
 
 local function apply()
-  pad_was = controller()
+  pad_was, wide_was = controller(), wide()
   ui.skin.reset()
   -- On another kind of device the mod stays on and sets nothing: the list of mods switched on is shared by every
   -- machine that syncs its settings.
@@ -41,13 +50,24 @@ local function apply()
   for what, name in pairs(look.styles) do
     if known.styles[what] then ui.skin.style(what, name) end
   end
-  for panel, place in pairs(look.places) do
+  for panel, place in pairs(wide_was and look.wide_places or look.places) do
     -- A client that cannot place the vitals strip keeps it under the macro bar.
     if not pcall(ui.skin.place, panel, place) then log.warn("Mobile Skin: this client cannot place " .. panel) end
   end
   -- Your own row is in the party list only if the setting asks for it (the strip has your HP, MP and TP).
-  for panel, props in pairs(look.panels(settings.get("own_row"), bar_shown(pad_was),
-    look.suggestions(settings.get("suggestions")), look.rows(settings.get("menu_rows")))) do
+  local panels = look.panels(settings.get("own_row"), bar_shown(pad_was, wide_was),
+    look.suggestions(settings.get("suggestions")), look.rows(settings.get("menu_rows")))
+  if wide_was then
+    panels.target.width = panels.party.width
+    panels.chat = { width = look.chat_width(), lines = look.chat_lines }
+  end
+  if settings.get("lock") then
+    for _, panel in ipairs(look.locks) do
+      panels[panel] = panels[panel] or {}
+      panels[panel].locked = true
+    end
+  end
+  for panel, props in pairs(panels) do
     -- A property this client does not have is left out (an older client has no macro bar `shown`).
     local has = known.panels[panel]
     if has then
@@ -63,11 +83,11 @@ end
 if supported() then
   apply()
   events.on("settings_changed", apply)
-  -- Nothing tells a mod that a controller came or went, so look once a second and set everything again when it
-  -- has.
+  -- Nothing tells a mod that a controller came or went or that the screen was turned or folded, so look once a
+  -- second and set everything again when one has.
   if timer and timer.every then
     timer.every(1, function()
-      if controller() ~= pad_was then apply() end
+      if controller() ~= pad_was or wide() ~= wide_was then apply() end
     end)
   end
 else

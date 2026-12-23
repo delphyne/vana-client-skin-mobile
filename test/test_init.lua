@@ -3,7 +3,7 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { use_on = "Phones", own_row = false, macro_bar = "Without a Controller", text_size = "Standard", suggestions = "4", menu_rows = "2" }
+local DEFAULTS = { use_on = "Phones", own_row = false, macro_bar = "Without a Controller", macro_bar_wide = false, lock = false, text_size = "Standard", suggestions = "4", menu_rows = "2" }
 
 -- opts.device: what client.platform says (a phone; false: a client without it). opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
@@ -16,11 +16,14 @@ local function client(opts)
   for k, v in pairs(opts.settings or {}) do c.settings[k] = v end
   local handlers = {}
   local known = { metrics = {}, styles = {}, panels = {} }
-  for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar", "combat", "command" }) do
+  for _, n in ipairs({ "party", "target", "where", "network", "status", "vitals", "macro bar", "combat", "command", "chat", "cast", "pending" }) do
     if not lacks[n] then
       -- Every property the skin sets, but the ones the test says this client lacks ("panel.property").
       known.panels[n] = {}
-      for prop in pairs(look.panels(true, true, 0)[n]) do
+      for prop in pairs(look.panels(true, true, 0)[n] or { width = true, lines = true }) do
+        if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
+      end
+      for _, prop in ipairs({ "locked" }) do
         if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
       end
     end
@@ -59,7 +62,9 @@ local function client(opts)
       c.panels[panel] = v
     end
   end
+  c.screen = opts.screen or { width = 2007, height = 2853, ui_scale = 3 }
   local env = setmetatable({
+    hud = { screen = function() return c.screen end },
     ui = { skin = skin },
     client = opts.device ~= false and { platform = function() return { os = "ios", device = opts.device or "phone" } end }
       or {},
@@ -133,6 +138,53 @@ return {
     c.pad = false
     c.tick()
     T.equal(c.panels["macro bar"].shown, false)
+  end,
+
+  ["a screen turned sideways has the wide layout, without the macro bar unless it is asked for"] = function()
+    local c = client()
+    T.equal(c.panels.chat, nil)
+    c.screen = { width = 2853, height = 2007, ui_scale = 3 }
+    c.tick()
+    T.equal(c.places, look.wide_places)
+    T.equal(c.panels.chat, { width = -148, lines = 6 })
+    T.equal(c.panels.target, { form = "plate", width = 144 })
+    T.equal(c.panels["macro bar"].shown, false)
+    T.equal(c.resets, 2)
+    c.tick()
+    T.equal(c.resets, 2)
+    c.settings.macro_bar_wide = true
+    c.fire("settings_changed", "macro_bar_wide", true)
+    T.equal(c.panels["macro bar"].shown, true)
+    -- The cover screen, then upright again.
+    c.screen = { width = 2034, height = 1398, ui_scale = 3 }
+    c.tick()
+    T.equal(c.panels.chat, { width = -148, lines = 6 })
+    c.screen = { width = 2007, height = 2853, ui_scale = 3 }
+    c.tick()
+    T.equal(c.places, look.places)
+    T.equal(c.panels.chat, nil)
+  end,
+
+  ["Lock Panels locks the layout's panels both ways up, and not the menus"] = function()
+    local c = client({ settings = { lock = true } })
+    for _, screen in ipairs({ c.screen, { width = 2853, height = 2007, ui_scale = 3 } }) do
+      c.screen = screen
+      c.tick()
+      for _, panel in ipairs(look.locks) do T.equal(c.panels[panel].locked, true) end
+      T.equal({ c.panels.combat.locked, c.panels.command.locked }, {})
+    end
+    T.equal(c.panels.chat, { width = -148, lines = 6, locked = true })
+    c.settings.lock = false
+    c.fire("settings_changed", "lock", false)
+    T.equal({ c.panels.party.locked, c.panels.cast }, {})
+    -- A client that cannot lock gets the rest.
+    T.equal(client({ settings = { lock = true }, lacks = { "party.locked" } }).panels.party.width, 144)
+  end,
+
+  ["a client whose chat window has no width keeps the upright layout sideways"] = function()
+    local c = client({ screen = { width = 2853, height = 2007, ui_scale = 3 }, lacks = { "chat" } })
+    T.equal(c.places, look.places)
+    T.equal(c.panels["macro bar"].shown, true)
   end,
 
   ["a property the client lacks is left out, the panel's others still set"] = function()

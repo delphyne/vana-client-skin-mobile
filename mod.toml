@@ -1,5 +1,5 @@
 name = "Mobile Skin"
-version = "0.6.0"
+version = "0.7.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing
@@ -25,6 +25,18 @@ options = ["Without a Controller", "Always", "Never"]
 default = "Without a Controller"
 label = "Macro Bar"
 help = "When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected, always, or never. Without the bar a palette shows only while it is held."
+
+[settings.macro_bar_wide]
+type = "bool"
+default = false
+label = "Macro Bar Sideways"
+help = "Keep the macro bar up on a screen held sideways too, when the Macro Bar setting has it up. Off, a palette shows there only while it is held."
+
+[settings.lock]
+type = "bool"
+default = true
+label = "Lock Panels"
+help = "Keep the chat window, the party list, your HP, MP and TP, the target, the cast bar, the pending action and the macro bar where this layout puts them, so a drag never moves them. Off, they can be moved, and a place you had saved is used again."
 
 [settings.text_size]
 type = "enum"

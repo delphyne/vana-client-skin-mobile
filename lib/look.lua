@@ -77,6 +77,39 @@ look.places = {
   cast = { x = 0.3, y = 0.34 },
 }
 
+-- The same on a screen held sideways: the party list in the bottom right corner, the chat window along the bottom up
+-- to it, the target on the party list and as wide, the vitals strip on the chat window (on the macro bar while that is
+-- up), and the cast bar over the strip's middle with the pending action on it. The battle menu is where it is upright.
+look.wide_places = {
+  chat = { x = 0, bottom = 0.9998 },
+  combat = look.places.combat,
+  vitals = { on = "macro bar", gap = 0 },
+  -- Below zero is from the right edge.
+  party = { x = -0.0001, bottom = 0.9998 },
+  target = { on = "party", gap = 4 },
+  cast = { anchor = { to = "vitals", from = { 0.5, 1 }, at = { 0.5, 0 }, off = { 0, -4 } } },
+  pending = { on = "cast", gap = 4 },
+}
+
+-- The width in points of a screen held sideways, nil for an upright one. `screen` is hud.screen's: pixels, and the
+-- pixels to a point; none yet (no frame drawn) is upright.
+function look.wide(screen)
+  if not screen or screen.width <= screen.height or screen.ui_scale <= 0 then return nil end
+  return screen.width / screen.ui_scale
+end
+
+-- The lines of text the chat window holds on a sideways screen.
+look.chat_lines = 6
+
+-- The panels the Lock Panels setting keeps where this layout puts them, against a finger's stray drag.
+look.locks = { "chat", "party", "vitals", "target", "cast", "pending", "macro bar" }
+
+-- The chat window's width on a sideways screen: the screen's less this, up to the party list, whose panel is 4 points
+-- wider than its plates. The client knows how much of the screen a camera takes; hud.screen does not say.
+function look.chat_width()
+  return -(look.panels().party.width + 4)
+end
+
 -- Whether the layout is used on `device` (client.platform's: computer, phone or tablet) by the Use This Layout On
 -- setting. A client that does not say what it runs on (nil) takes it, as the mod did before it could ask.
 local DEVICES = {

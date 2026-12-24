@@ -55,17 +55,24 @@ local function apply()
     if not pcall(ui.skin.place, panel, place) then log.warn("Mobile Skin: this client cannot place " .. panel) end
   end
   -- Your own row is in the party list only if the setting asks for it (the strip has your HP, MP and TP).
+  local rows = look.rows(settings.get(wide_was and "menu_rows_wide" or "menu_rows"), wide_was)
   local panels = look.panels(settings.get("own_row"), bar_shown(pad_was, wide_was),
-    look.suggestions(settings.get("suggestions")), look.rows(settings.get("menu_rows")))
+    look.suggestions(settings.get("suggestions")), rows)
   if wide_was then
+    -- A button to bring the bar up and hide it again, which only the iOS build has.
+    panels["macro bar"].button = settings.get("macro_bar") ~= "Never"
     panels.target.width = panels.party.width
     panels.chat = { width = look.chat_width(), lines = look.chat_lines }
+    for prop, value in pairs(look.wide_menu(wide_was)) do panels.combat[prop] = value end
   end
   if settings.get("lock") then
     for _, panel in ipairs(look.locks) do
       panels[panel] = panels[panel] or {}
       panels[panel].locked = true
     end
+    -- Across the whole screen the battle menu has nowhere to be dragged to, and a place saved for the narrow one would
+    -- put it off the side. Upright it can still be moved.
+    if wide_was then panels.combat.locked = true end
   end
   for panel, props in pairs(panels) do
     -- A property this client does not have is left out (an older client has no macro bar `shown`).
@@ -73,6 +80,8 @@ local function apply()
     if has then
       local set = {}
       for prop, value in pairs(props) do
+        -- A number is cut to what this client takes (an older one's battle menu is 600 wide at most).
+        if type(value) == "number" and has[prop] and has[prop].max then value = math.min(value, has[prop].max) end
         if has[prop] then set[prop] = value end
       end
       ui.skin.panel(panel, set)

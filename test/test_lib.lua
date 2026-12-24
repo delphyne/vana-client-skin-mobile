@@ -74,6 +74,7 @@ return {
 
   ["the battle menu's command rows"] = function()
     T.equal({ look.rows("1"), look.rows("2"), look.rows("3"), look.rows("All"), look.rows(nil) }, { 1, 2, 3, 0, 2 })
+    T.equal({ look.rows("2", 951), look.rows(nil, 951) }, { 2, 1 })
     T.equal(look.panels(false, true, 4, 0).combat.rows, 0)
     T.equal(look.suggestions("4"), 4)
   end,

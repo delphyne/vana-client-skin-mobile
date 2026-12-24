@@ -1,5 +1,5 @@
 name = "Mobile Skin"
-version = "0.7.0"
+version = "0.9.0"
 description = "Sizes and layout for the modern interface on a small touch screen: text sized for a phone held in the hand, rows and buttons a finger can hit, a narrow party list, your HP, MP and TP as a strip over the chat window, and the panels kept out of the screen's rounded corners. It sets no look: use it with any look skin, or none."
 authors = ["delphyne"]
 # ui.native: the sizes, places and panel forms are set through ui.skin. Nothing is read from the game and nothing
@@ -30,13 +30,13 @@ help = "When both macro palettes of the open set stay up over the chat window, C
 type = "bool"
 default = false
 label = "Macro Bar Sideways"
-help = "Keep the macro bar up on a screen held sideways too, when the Macro Bar setting has it up. Off, a palette shows there only while it is held."
+help = "Keep the macro bar up on a screen held sideways too, when the Macro Bar setting has it up. Off, it is hidden there until you tap its round button, under the close button's place (the iOS build only). The button is there unless Macro Bar is Never."
 
 [settings.lock]
 type = "bool"
 default = true
 label = "Lock Panels"
-help = "Keep the chat window, the party list, your HP, MP and TP, the target, the cast bar, the pending action and the macro bar where this layout puts them, so a drag never moves them. Off, they can be moved, and a place you had saved is used again."
+help = "Keep the chat window, the party list, your HP, MP and TP, the target, the cast bar, the pending action, the macro bar and your status icons where this layout puts them, and the battle menu sideways, so a drag never moves them. Off, they can be moved, and a place you had saved is used again."
 
 [settings.text_size]
 type = "enum"
@@ -50,11 +50,18 @@ type = "enum"
 options = ["All", "4", "3", "2", "1", "None"]
 default = "4"
 label = "Suggestions in the Battle Menu"
-help = "The most rows a mod such as Battle Suggestions may put over the battle menu's commands: all of them, the first four, three, two or one, or none. They stand two to a row, so four take two rows and two take one."
+help = "The most rows a mod such as Battle Suggestions may put over the battle menu's commands: all of them, the first four, three, two or one, or none. They stand two to a row, or four on a wide screen held sideways."
 
 [settings.menu_rows]
 type = "enum"
 options = ["1", "2", "3", "All"]
 default = "2"
 label = "Command Rows in the Battle Menu"
-help = "How many rows of commands the battle menu shows, three to a row. When there are more, the last place is More, which opens the rest."
+help = "How many rows of commands the battle menu shows on a screen held upright, three to a row. When there are more, the last place is More, which opens the rest."
+
+[settings.menu_rows_wide]
+type = "enum"
+options = ["1", "2", "3", "All"]
+default = "1"
+label = "Command Rows Sideways"
+help = "The same on a screen held sideways, where every row hides more of the world: three commands to a row, or four on a wide screen."

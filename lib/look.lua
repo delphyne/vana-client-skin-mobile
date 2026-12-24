@@ -30,11 +30,12 @@ look.styles = { corners = "avoid" }
 -- `suggestions` is the most rows a mod (Battle Suggestions) may put over the battle menu's commands, nil for all
 -- of them, two to a row; `rows` is how many rows of its commands show before the rest fold behind More, 0 for all.
 -- The battle menu and the main menu are their rows alone: the top bar names the menu already, and the target has its
--- own plate. The battle menu takes an upright phone's width up to the round buttons, three commands to a row; the main
--- menu has two. The widths leave a column room for its label at the Large text size.
+-- own plate. The battle menu is slim, to hide less of the world: no heading over the suggestions, little room round the
+-- rows, and a command no taller than a finger needs. It takes an upright phone's width up to the round buttons, three
+-- commands to a row; the main menu has two. The widths leave a column room for its label at the Large text size.
 function look.panels(own_row, macro_bar, suggestions, rows)
   return {
-    combat = { width = 590, title = false, columns = 3, rows = rows or 2, suggestion_columns = 2,
+    combat = { width = 590, title = false, slim = true, columns = 3, rows = rows or 2, suggestion_columns = 2,
       suggestions = suggestions },
     command = { width = 320, title = false, columns = 2 },
     party = { width = 144, row = 40, title = false, rest = false, experience = false, frame = false,
@@ -54,10 +55,11 @@ function look.suggestions(setting)
   return MOST[setting]
 end
 
--- The Command Rows in the Battle Menu setting as a number: 0 for All, 2 for a value not known.
+-- The Command Rows in the Battle Menu setting (Command Rows Sideways on a `wide` screen, whose height is short) as a
+-- number: 0 for All, and for a value not known 2, or 1 sideways.
 local ROWS = { ["1"] = 1, ["2"] = 2, ["3"] = 3, All = 0 }
-function look.rows(setting)
-  return ROWS[setting] or 2
+function look.rows(setting, wide)
+  return ROWS[setting] or (wide and 1 or 2)
 end
 
 -- Where the panels stand until the player moves them (ui.skin.place): shares of the screen, `bottom` for the
@@ -79,7 +81,8 @@ look.places = {
 
 -- The same on a screen held sideways: the party list in the bottom right corner, the chat window along the bottom up
 -- to it, the target on the party list and as wide, the vitals strip on the chat window (on the macro bar while that is
--- up), and the cast bar over the strip's middle with the pending action on it. The battle menu is where it is upright.
+-- up), and the cast bar over the strip's middle with the pending action on it. The battle menu hangs from the same
+-- place as upright, across the screen (look.wide_menu).
 look.wide_places = {
   chat = { x = 0, bottom = 0.9998 },
   combat = look.places.combat,
@@ -101,8 +104,17 @@ end
 -- The lines of text the chat window holds on a sideways screen.
 look.chat_lines = 6
 
+-- The battle menu on a sideways screen `width` points wide (look.wide's), over look.panels' own: the width up to the
+-- round buttons (the client cuts it to that), and on one with the room (a phone unfolded, the largest flat ones) four
+-- commands and four suggestions to a row, so both take fewer rows. A smaller one keeps the upright columns: a quarter
+-- of it is too narrow for a command's name at the Large text size.
+function look.wide_menu(width)
+  if width < 900 then return { width = 4000 } end
+  return { width = 4000, columns = 4, suggestion_columns = 4 }
+end
+
 -- The panels the Lock Panels setting keeps where this layout puts them, against a finger's stray drag.
-look.locks = { "chat", "party", "vitals", "target", "cast", "pending", "macro bar" }
+look.locks = { "chat", "party", "vitals", "target", "cast", "pending", "macro bar", "status" }
 
 -- The chat window's width on a sideways screen: the screen's less this, up to the party list, whose panel is 4 points
 -- wider than its plates. The client knows how much of the screen a camera takes; hud.screen does not say.

@@ -16,11 +16,13 @@ screen. It sets:
   while the bar is hidden: with a controller, or during an event), and the party list and the target side by side on
   the strip. The macro bar's rows have arrows that turn the macro set in place of Ctrl and Alt labels. The battle menu
   hangs under the top bar, up to the round buttons: suggestions two to a row over commands three to a row, the commands
-  past two rows behind **More**. The main menu is two columns. Neither has a title row. With
+  past two rows behind **More**, with no Suggested heading and little room round the rows. The main menu is two columns. Neither has a title row. With
   **Lock Panels** off you can drag any of them, and a place you have saved is kept.
 - **On a screen held sideways**: the party list in the bottom right corner, the chat window along the bottom up to
   it (six lines), the target on the party list and as wide, your HP, MP and TP on the chat window with the cast bar over
-  their middle, and no macro bar.
+  their middle, and no macro bar until its round button is tapped. The battle menu goes across the screen up to the round buttons, four suggestions and
+  four commands to a row on a screen 900 points wide or more (a phone unfolded), else as upright, with one row of
+  commands showing and the rest behind **More**.
   The mod looks at the screen's shape once a second.
 - **The screen's rounded corners**: a panel still at its given place is moved out of a corner it would stand in.
 
@@ -66,10 +68,11 @@ For the iOS build, the workspace's `make ios-mods` (or `make ios-sync`) copies t
 | Use This Layout On | Phones | Phones, Phones and Tablets, or Every Device. On any other device the mod changes nothing. |
 | Your Row in the Party List | off | Off, the party list is the other members only: your HP, MP and TP are the strip over the chat window. On, your character is the list's first row as well. |
 | Macro Bar | Without a Controller | When both macro palettes of the open set stay up over the chat window, Ctrl's row over Alt's, to tap a macro and run it: only while no controller is connected (looked at once a second), Always, or Never. Without the bar a palette shows only while it is held (Ctrl, Alt, a controller's triggers). |
-| Macro Bar Sideways | off | On, the macro bar is up on a screen held sideways too, when Macro Bar has it up. |
-| Lock Panels | on | The chat window, party list, vitals, target, cast bar, pending action and macro bar stay where this layout puts them, whatever was saved before. Off, they can be dragged and a saved place is used again. It needs a client whose panels have `locked`. |
-| Command Rows in the Battle Menu | 2 | 1, 2, 3 or All. With more commands than fit, the last place is More, which opens the rest under the others. |
-| Suggestions in the Battle Menu | 4 | The most rows a mod such as Battle Suggestions may put over the battle menu's commands, two to a row: All, 4, 3, 2, 1 or None. It needs a client whose battle menu has the `suggestions` property; on another the setting does nothing. |
+| Macro Bar Sideways | off | On, the macro bar is up on a screen held sideways too, when Macro Bar has it up. Off, it is hidden there until you tap its round button, under the close button's place (the iOS build only); another tap hides it. The button is there unless Macro Bar is Never. |
+| Lock Panels | on | The chat window, party list, vitals, target, cast bar, pending action, macro bar and status icons (from the left of the top row) stay where this layout puts them, whatever was saved before. Sideways the battle menu stays too. Off, they can be dragged and a saved place is used again. It needs a client whose panels have `locked`. |
+| Command Rows in the Battle Menu | 2 | 1, 2, 3 or All, on a screen held upright. With more commands than fit, the last place is More, which opens the rest under the others. |
+| Command Rows Sideways | 1 | The same on a screen held sideways, where every row hides more of the world. |
+| Suggestions in the Battle Menu | 4 | The most rows a mod such as Battle Suggestions may put over the battle menu's commands, two to a row (four on a wide sideways screen): All, 4, 3, 2, 1 or None. It needs a client whose battle menu has the `suggestions` property; on another the setting does nothing. |
 | Text Size | Standard | Small, Standard or Large: 14, 15 or 17 points for body text, with small print and titles to match. |
 
 A change takes effect at once.

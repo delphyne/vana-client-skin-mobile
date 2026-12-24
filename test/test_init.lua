@@ -3,7 +3,7 @@
 local T = require("test.t")
 local look = require("lib.look")
 
-local DEFAULTS = { use_on = "Phones", own_row = false, macro_bar = "Without a Controller", macro_bar_wide = false, lock = false, text_size = "Standard", suggestions = "4", menu_rows = "2" }
+local DEFAULTS = { use_on = "Phones", own_row = false, macro_bar = "Without a Controller", macro_bar_wide = false, lock = false, text_size = "Standard", suggestions = "4", menu_rows = "2", menu_rows_wide = "1" }
 
 -- opts.device: what client.platform says (a phone; false: a client without it). opts.old: a client without ui.skin.panel. opts.lacks: metric and style names this client does not know.
 local function client(opts)
@@ -21,9 +21,9 @@ local function client(opts)
       -- Every property the skin sets, but the ones the test says this client lacks ("panel.property").
       known.panels[n] = {}
       for prop in pairs(look.panels(true, true, 0)[n] or { width = true, lines = true }) do
-        if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
+        if not lacks[n .. "." .. prop] then known.panels[n][prop] = { max = (opts.max or {})[n .. "." .. prop] } end
       end
-      for _, prop in ipairs({ "locked" }) do
+      for _, prop in ipairs({ "locked", n == "macro bar" and "button" or nil }) do
         if not lacks[n .. "." .. prop] then known.panels[n][prop] = {} end
       end
     end
@@ -102,7 +102,7 @@ return {
   end,
   ["both menus are their rows alone in columns, and the battle menu's limit follows its setting"] = function()
     local c = client()
-    T.equal(c.panels.combat, { width = 590, title = false, columns = 3, rows = 2, suggestion_columns = 2, suggestions = 4 })
+    T.equal(c.panels.combat, { width = 590, slim = true, title = false, columns = 3, rows = 2, suggestion_columns = 2, suggestions = 4 })
     T.equal(client({ settings = { suggestions = "All" } }).panels.combat.suggestions, nil)
     T.equal(client({ settings = { menu_rows = "All" } }).panels.combat.rows, 0)
     T.equal(c.panels.command, { width = 320, title = false, columns = 2 })
@@ -112,7 +112,7 @@ return {
     local old = client({ settings = { suggestions = "2" }, lacks = { "combat", "command" } })
     T.equal({ old.panels.combat, old.panels.command }, {})
     T.equal(client({ settings = { suggestions = "2" }, lacks = { "combat.suggestions" } }).panels.combat,
-      { width = 590, title = false, columns = 3, rows = 2, suggestion_columns = 2 })
+      { width = 590, slim = true, title = false, columns = 3, rows = 2, suggestion_columns = 2 })
   end,
 
   ["the macro bar is up while no controller plays, or as the setting says"] = function()
@@ -148,10 +148,19 @@ return {
     T.equal(c.places, look.wide_places)
     T.equal(c.panels.chat, { width = -148, lines = 6 })
     T.equal(c.panels.target, { form = "plate", width = 144 })
-    T.equal(c.panels["macro bar"].shown, false)
+    T.equal({ c.panels["macro bar"].shown, c.panels["macro bar"].button }, { false, true })
     T.equal(c.resets, 2)
     c.tick()
     T.equal(c.resets, 2)
+    -- Its button is there with a controller too, but not where the bar is never wanted.
+    c.pad = true
+    c.tick()
+    T.equal(c.panels["macro bar"].button, true)
+    c.pad = false
+    c.settings.macro_bar = "Never"
+    c.tick()
+    T.equal(c.panels["macro bar"].button, false)
+    c.settings.macro_bar = "Without a Controller"
     c.settings.macro_bar_wide = true
     c.fire("settings_changed", "macro_bar_wide", true)
     T.equal(c.panels["macro bar"].shown, true)
@@ -163,15 +172,18 @@ return {
     c.tick()
     T.equal(c.places, look.places)
     T.equal(c.panels.chat, nil)
+    T.equal(c.panels["macro bar"].button, nil)
   end,
 
-  ["Lock Panels locks the layout's panels both ways up, and not the menus"] = function()
+  ["Lock Panels locks the layout's panels both ways up, and the battle menu sideways"] = function()
     local c = client({ settings = { lock = true } })
     for _, screen in ipairs({ c.screen, { width = 2853, height = 2007, ui_scale = 3 } }) do
       c.screen = screen
       c.tick()
       for _, panel in ipairs(look.locks) do T.equal(c.panels[panel].locked, true) end
-      T.equal({ c.panels.combat.locked, c.panels.command.locked }, {})
+      -- The battle menu only where it is as wide as the screen.
+      T.equal(c.panels.combat.locked, screen.width > screen.height or nil)
+      T.equal(c.panels.command.locked, nil)
     end
     T.equal(c.panels.chat, { width = -148, lines = 6, locked = true })
     c.settings.lock = false
@@ -179,6 +191,24 @@ return {
     T.equal({ c.panels.party.locked, c.panels.cast }, {})
     -- A client that cannot lock gets the rest.
     T.equal(client({ settings = { lock = true }, lacks = { "party.locked" } }).panels.party.width, 144)
+  end,
+
+  ["the battle menu is across a sideways screen, in four columns where there is room"] = function()
+    local c = client({ screen = { width = 2853, height = 2007, ui_scale = 3 } })
+    T.equal(c.panels.combat, { width = 4000, slim = true, title = false, columns = 4, rows = 1, suggestion_columns = 4, suggestions = 4 })
+    c.screen = { width = 2034, height = 1398, ui_scale = 3 }
+    c.tick()
+    T.equal(c.panels.combat, { width = 4000, slim = true, title = false, columns = 3, rows = 1, suggestion_columns = 2, suggestions = 4 })
+    -- Upright and sideways have a row setting each.
+    c.settings.menu_rows_wide = "All"
+    c.fire("settings_changed", "menu_rows_wide", "All")
+    T.equal(c.panels.combat.rows, 0)
+    c.screen = { width = 1398, height = 2034, ui_scale = 3 }
+    c.tick()
+    T.equal(c.panels.combat.rows, 2)
+    -- An older client's menu is as wide as it can be.
+    c = client({ screen = { width = 2853, height = 2007, ui_scale = 3 }, max = { ["combat.width"] = 600 } })
+    T.equal(c.panels.combat.width, 600)
   end,
 
   ["a client whose chat window has no width keeps the upright layout sideways"] = function()
